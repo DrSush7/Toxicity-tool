@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+<title>Synthetic Construct Toxicity Analyzer</title>
+
+<style>
+
+body{
+font-family:Arial;
+background:#0f172a;
+color:white;
+margin:40px;
+}
+
+.container{
+max-width:900px;
+margin:auto;
+text-align:center;
+}
+
+h1{
+text-align:center;
+}
+
+.page{
+display:none;
+}
+
+.active{
+display:block;
+}
+
+.button-group{
+display:flex;
+flex-wrap:wrap;
+gap:10px;
+margin-top:10px;
+justify-content:center;
+}
+
+.option{
+background:#1e293b;
+border:none;
+border-radius:8px;
+padding:10px;
+width:180px;
+cursor:pointer;
+color:white;
+text-align:center;
+}
+
+.option.selected{
+background:#2563eb;
+}
+
+.option-title{
+font-weight:bold;
+}
+
+.option-desc{
+font-size:12px;
+opacity:0.8;
+}
+
+.nav{
+margin-top:20px;
+}
+
+.nav button{
+padding:10px 16px;
+margin:5px;
+border:none;
+border-radius:6px;
+cursor:pointer;
+background:#22c55e;
+color:black;
+font-weight:bold;
+}
+
+.construct{
+display:flex;
+justify-content:center;
+align-items:center;
+gap:10px;
+margin-top:30px;
+flex-wrap:wrap;
+}
+
+.box{
+padding:10px 14px;
+border-radius:6px;
+font-weight:bold;
+}
+
+.promoter{background:#ef4444;}
+.operator{background:#f59e0b;}
+.rbs{background:#10b981;}
+.gene{background:#3b82f6;}
+.terminator{background:#a855f7;}
+
+.arrow{
+font-size:18px;
+}
+
+.result{
+text-align:center;
+font-size:22px;
+margin-top:20px;
+}
+
+p{
+margin-top:25px;
+font-weight:bold;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Synthetic Construct Toxicity Analyzer</h1>
+
+<div class="page active" id="page1">
+
+<h2>Transcriptional Control</h2>
+
+<p>Promoter</p>
+
+<div class="button-group" id="promoter">
+
+<div class="option selected" data-value="1">
+<div class="option-title">Standard promoter</div>
+<div class="option-desc">baseline expression</div>
+</div>
+
+<div class="option" data-value="0.6">
+<div class="option-title">lac promoter</div>
+<div class="option-desc">LacI regulated</div>
+</div>
+
+<div class="option" data-value="0.3">
+<div class="option-title">pBAD promoter</div>
+<div class="option-desc">AraC inducible</div>
+</div>
+
+</div>
+
+<p>Operator repression</p>
+
+<div class="button-group" id="operator">
+
+<div class="option selected" data-value="1">
+<div class="option-title">None</div>
+<div class="option-desc">no repression</div>
+</div>
+
+<div class="option" data-value="0.8">
+<div class="option-title">lacO</div>
+<div class="option-desc">LacI binding site</div>
+</div>
+
+<div class="option" data-value="0.5">
+<div class="option-title">Dual lacO</div>
+<div class="option-desc">DNA looping repression</div>
+</div>
+
+<div class="option" data-value="0.6">
+<div class="option-title">lacIq</div>
+<div class="option-desc">↑ LacI expression</div>
+</div>
+
+</div>
+
+<p>Terminator</p>
+
+<div class="button-group" id="terminator">
+
+<div class="option selected" data-value="1">
+<div class="option-title">Standard</div>
+<div class="option-desc">baseline termination</div>
+</div>
+
+<div class="option" data-value="0.7">
+<div class="option-title">rrnB T1</div>
+<div class="option-desc">strong terminator</div>
+</div>
+
+<div class="option" data-value="0.5">
+<div class="option-title">T1 + T2</div>
+<div class="option-desc">tandem double terminator</div>
+</div>
+
+<div class="option" data-value="0.4">
+<div class="option-title">T7Te</div>
+<div class="option-desc">very strong termination</div>
+</div>
+
+</div>
+
+<div class="nav">
+<button onclick="nextPage()">Next</button>
+</div>
+
+</div>
+
+<div class="page" id="page2">
+
+<h2>Translational Control</h2>
+
+<p>RBS Strength</p>
+
+<div class="button-group" id="rbs">
+
+<div class="option selected" data-value="1">
+<div class="option-title">Strong RBS</div>
+<div class="option-desc">high ribosome binding</div>
+</div>
+
+<div class="option" data-value="0.6">
+<div class="option-title">Moderate RBS</div>
+<div class="option-desc">medium translation</div>
+</div>
+
+<div class="option" data-value="0.3">
+<div class="option-title">Weak RBS</div>
+<div class="option-desc">reduced initiation</div>
+</div>
+
+</div>
+
+<p>Shine-Dalgarno Spacing</p>
+
+<div class="button-group" id="sd">
+
+<div class="option selected" data-value="1">
+<div class="option-title">Optimal</div>
+<div class="option-desc">5–9 nt spacing</div>
+</div>
+
+<div class="option" data-value="0.7">
+<div class="option-title">Slightly suboptimal</div>
+<div class="option-desc">~10–12 nt</div>
+</div>
+
+<div class="option" data-value="0.4">
+<div class="option-title">Highly suboptimal</div>
+<div class="option-desc">&gt;12 nt</div>
+</div>
+
+</div>
+
+<p>mRNA Structure</p>
+
+<div class="button-group" id="mrna">
+
+<div class="option selected" data-value="1">
+<div class="option-title">None</div>
+<div class="option-desc">RBS accessible</div>
+</div>
+
+<div class="option" data-value="0.4">
+<div class="option-title">Riboswitch</div>
+<div class="option-desc">sequestered RBS</div>
+</div>
+
+</div>
+
+<div class="nav">
+<button onclick="prevPage()">Back</button>
+<button onclick="nextPage()">Next</button>
+</div>
+
+</div>
+
+<div class="page" id="page3">
+
+<h2>Gene Dosage Control</h2>
+
+<p>Origin of Replication</p>
+
+<div class="button-group" id="origin">
+
+<div class="option selected" data-value="1">
+<div class="option-title">ColE1</div>
+<div class="option-desc">high copy plasmid</div>
+</div>
+
+<div class="option" data-value="0.2">
+<div class="option-title">pSC101</div>
+<div class="option-desc">~5 copies per cell</div>
+</div>
+
+<div class="option" data-value="0.1">
+<div class="option-title">oriS</div>
+<div class="option-desc">1–2 copies per cell</div>
+</div>
+
+</div>
+
+<p>Copy Number Control</p>
+
+<div class="button-group" id="copy">
+
+<div class="option selected" data-value="1">
+<div class="option-title">None</div>
+<div class="option-desc">unregulated replication</div>
+</div>
+
+<div class="option" data-value="0.7">
+<div class="option-title">RNAI</div>
+<div class="option-desc">RNAII inhibition</div>
+</div>
+
+<div class="option" data-value="0.5">
+<div class="option-title">RNAI + Rop</div>
+<div class="option-desc">stabilized inhibition</div>
+</div>
+
+</div>
+
+<p>Partitioning System</p>
+
+<div class="button-group" id="partition">
+
+<div class="option selected" data-value="1">
+<div class="option-title">None</div>
+<div class="option-desc">passive segregation</div>
+</div>
+
+<div class="option" data-value="0.9">
+<div class="option-title">ParA–ParB</div>
+<div class="option-desc">active plasmid segregation</div>
+</div>
+
+</div>
+
+<div class="nav">
+<button onclick="prevPage()">Back</button>
+<button onclick="calculate()">Calculate</button>
+</div>
+
+</div>
+
+<div class="result" id="result"></div>
+<div class="construct" id="construct"></div>
+
+</div>
+
+<script>
+
+let currentPage=1;
+
+function nextPage(){
+document.getElementById("page"+currentPage).classList.remove("active");
+currentPage++;
+document.getElementById("page"+currentPage).classList.add("active");
+}
+
+function prevPage(){
+document.getElementById("page"+currentPage).classList.remove("active");
+currentPage--;
+document.getElementById("page"+currentPage).classList.add("active");
+}
+
+document.querySelectorAll(".button-group").forEach(group=>{
+group.querySelectorAll(".option").forEach(btn=>{
+btn.onclick=function(){
+group.querySelectorAll(".option").forEach(b=>b.classList.remove("selected"));
+btn.classList.add("selected");
+}
+});
+});
+
+function getValue(id){
+return parseFloat(document.querySelector("#"+id+" .selected").dataset.value);
+}
+
+function getText(id){
+return document.querySelector("#"+id+" .selected .option-title").innerText;
+}
+
+function calculate(){
+
+let transcription =
+(getValue("promoter")+getValue("operator")+getValue("terminator"))/3;
+
+let translation =
+(getValue("rbs")+getValue("sd")+getValue("mrna"))/3;
+
+let dosage =
+(getValue("origin")+getValue("copy")+getValue("partition"))/3;
+
+let baseline=35;
+
+let score=Math.round(baseline*transcription*translation*dosage);
+
+score=Math.max(1,score);
+
+let risk="High";
+if(score<5)risk="Very Low";
+else if(score<15)risk="Low";
+else if(score<30)risk="Moderate";
+
+document.getElementById("result").innerHTML=
+"Toxicity Score: "+score+"/100 — "+risk+" Risk";
+
+document.getElementById("construct").innerHTML=
+'<div class="box promoter">'+getText("promoter")+'</div>'+
+'<div class="arrow">→</div>'+
+'<div class="box operator">'+getText("operator")+'</div>'+
+'<div class="arrow">→</div>'+
+'<div class="box rbs">'+getText("rbs")+'</div>'+
+'<div class="arrow">→</div>'+
+'<div class="box gene">Gene</div>'+
+'<div class="arrow">→</div>'+
+'<div class="box terminator">'+getText("terminator")+'</div>';
+
+}
+
+</script>
+
+</body>
+</html>
